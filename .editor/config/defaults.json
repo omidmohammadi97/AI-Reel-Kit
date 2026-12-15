@@ -1,0 +1,39 @@
+{
+  "preset": "smart",
+  "language": "fa",
+  "model": "auto",
+  "silence_db": -36,
+  "silence_seconds": 0.42,
+  "padding": 0.12,
+  "zoom": [
+    1.05,
+    1.19
+  ],
+  "speed": 1,
+  "preview_width": 720,
+  "final_width": 1080,
+  "font": "Vazirmatn",
+  "size": 60,
+  "highlight": "#FFFFFF",
+  "inactive": "#B6B6B6",
+  "background": "#141418",
+  "opacity": 0.77,
+  "position": 0.74,
+  "words": 6,
+  "mode": "highlight",
+  "music": "bach",
+  "music_db": -17,
+  "dictionary": {
+    "ای آی": "AI",
+    "کدکس": "Codex",
+    "چت جی پی تی": "ChatGPT",
+    "گیت هاب": "GitHub"
+  },
+  "visuals": {
+    "mode": "auto",
+    "max_events": 3,
+    "builtins": true,
+    "events": [],
+    "keywords": {}
+  }
+}

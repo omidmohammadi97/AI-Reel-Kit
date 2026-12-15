@@ -1,0 +1,59 @@
+{
+  "smart": {},
+  "word": {
+    "words": 1,
+    "mode": "plain",
+    "position": 0.23,
+    "size": 78,
+    "highlight": "#171752",
+    "opacity": 0,
+    "visuals": {
+      "mode": "off"
+    }
+  },
+  "minimal": {
+    "mode": "plain",
+    "size": 51,
+    "opacity": 0.44,
+    "zoom": [
+      1,
+      1.04
+    ],
+    "visuals": {
+      "mode": "off"
+    }
+  },
+  "dynamic": {
+    "words": 3,
+    "zoom": [
+      1.07,
+      1.24
+    ],
+    "highlight": "#FFDB62",
+    "silence_seconds": 0.32
+  },
+  "podcast": {
+    "mode": "plain",
+    "words": 7,
+    "zoom": [
+      1,
+      1.03
+    ],
+    "silence_seconds": 0.8,
+    "padding": 0.22,
+    "visuals": {
+      "mode": "off"
+    }
+  },
+  "clean": {
+    "mode": "off",
+    "zoom": [
+      1
+    ],
+    "music": "off",
+    "visuals": {
+      "mode": "off"
+    }
+  },
+  "custom": {}
+}

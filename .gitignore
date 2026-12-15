@@ -1,0 +1,17 @@
+Raw/
+Out/
+Reference/
+Music/
+Assets/
+.editor/runtime/
+.editor/projects/
+.editor/models/
+.editor/cache/
+.editor/logs/
+.editor/config/preferences.json
+.editor/config/custom.json
+__pycache__/
+.env
+*.log
+
+image/
