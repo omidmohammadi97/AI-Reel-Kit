@@ -9,7 +9,7 @@ def load(path):
 def require(ok, message):
     if not ok:
         raise ValueError(message)
-def source(project, version=None):
+def source(project, version=None, *, optional=False):
     state = EDITOR / "projects" / project
     output = ROOT / "Out" / project
     if version:
@@ -31,7 +31,7 @@ def source(project, version=None):
     if not lines and (folder/"subtitles.srt").is_file():
         text = (folder/"subtitles.srt").read_text(encoding="utf-8-sig")
         lines = [" ".join(x.splitlines()[2:]) for x in re.split(r"\n\s*\n",text.strip()) if "-->" in x]
-    require(any(lines),"No usable transcript. Supply an approved summary or SRT in chat.")
+    if not optional:require(any(lines),"No usable transcript. Supply an approved summary or SRT in chat.")
     return "\n".join(lines)
 
 def settings(project):

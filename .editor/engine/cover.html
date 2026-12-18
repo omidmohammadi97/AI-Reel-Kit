@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;font-src data:">
+<style>
+@font-face{font-family:Reel;src:url(data:font/ttf;base64,@FONT@);font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;background:#101118;color:#fff;overflow:hidden;font:700 140px Reel,Tahoma,sans-serif}
+main{width:1080px;height:1920px;position:relative;overflow:hidden;isolation:isolate}
+#photo,.shade,.haze{position:absolute;inset:0;width:100%;height:100%}
+#photo{object-fit:cover;transform-origin:50% 94%;filter:saturate(.91) brightness(1.09) contrast(1.045)}
+.shade{background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 38%,transparent 51%,rgba(5,9,16,.85) 76%,#05080f 100%),radial-gradient(ellipse at 50% 45%,transparent 38%,rgba(2,7,17,.47))}
+.haze{mix-blend-mode:screen;background:radial-gradient(ellipse at 0% 40%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 36%),radial-gradient(ellipse at 100% 80%,#17446675,transparent 58%)}
+#title{position:absolute;width:100%;display:flex;flex-direction:column;align-items:center;top:66.8%;transform:translateY(-50%);text-align:center;gap:8px}
+.top #title{top:32%}
+.top #photo{transform-origin:50% 0}
+.top .shade{transform:rotate(180deg)}
+.line{white-space:nowrap;line-height:1.43;width:max-content;text-shadow:0 6px 26px #000b;paint-order:stroke fill; -webkit-text-stroke:.026em currentColor}
+.line:last-child{color:var(--accent)}
+.cinema .line:last-child{filter:drop-shadow(0 3px 28px color-mix(in srgb,var(--accent) 23%,transparent))}
+.cinema #title:after{content:"";height:6px;border-radius:20px;width:129px;background:var(--accent);box-shadow:0 0 36px var(--accent);margin-top:5px}
+.bold .line:last-child{background:var(--accent);color:#110f1c;padding:0 45px .04em;transform:rotate(-3deg);border-radius:16px;box-shadow:-10px 13px 0 #120f21;text-shadow:none}
+.bold #title{gap:12px}
+.sticker .line{transform:rotate(-3deg);-webkit-text-stroke:.098em #10131d;text-shadow:0 10px 2px #10131d,0 15px 30px #000a}
+.sticker .line:last-child{filter:drop-shadow(0 3px 0 #141419)}
+#mark{font:152px/1 'Segoe UI Emoji',sans-serif;position:absolute;top:28%;left:7%;transform:rotate(-11deg);filter:drop-shadow(0 13px 9px #0007)}
+#mark img{display:block;width:208px;height:208px;object-fit:contain}
+.right #mark{right:7%;left:auto;transform:rotate(10deg)}
+.top #mark{top:62%}
+</style>
+<main id="card"><img id="photo" src="data:image/jpeg;base64,@PHOTO@"><div class="shade"></div><div class="haze"></div><div id="mark"></div><div id="title"></div></main>
+<script>
+const opt=@OPTIONS@,sticker='@STICKER@';
+const el=id=>document.getElementById(id);
+el('card').className=[opt.style,opt.position,opt.side].join(' ');
+el('card').style.setProperty('--accent',opt.accent);
+el('photo').style.transform='scale('+opt.zoom+')';
+if(sticker){const img=new Image(); img.src='data:image/png;base64,'+sticker;el('mark').append(img)}
+else el('mark').textContent=opt.emoji;
+for (const text of opt.title){
+ const row=document.createElement('div');row.dir=/[\u0600-\u06ff]/.test(text)?'rtl':'auto';
+ row.className='line';row.textContent=text;el('title').append(row)
+}
+function fit(){
+ const lines=[...document.querySelectorAll('.line')];
+ for(const row of lines){
+  let sz=lines.length===1?162:row===lines.at(-1)?139:108;
+  row.style.fontSize=sz+'px';
+  while(row.offsetWidth>880&&sz>28)row.style.fontSize=(--sz)+'px';
+ }
+}
+fit();document.fonts.ready.then(fit);
+</script></html>

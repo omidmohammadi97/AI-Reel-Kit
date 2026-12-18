@@ -1,6 +1,8 @@
-# AI Reel Kit · نسخهٔ آزمایشی ۱٫۲
+# AI Reel Kit · نسخهٔ آزمایشی ۱٫۳
 
-[دانلود آخرین نسخه برای ویندوز](https://github.com/omidmohammadi97/AI-Reel-Kit/archive/refs/heads/main.zip) · [دموی شش‌ثانیه‌ای](.editor/visuals/showcase.mp4)
+برای ساخت کاور از خود ویدیو بگو «سه کاور بساز، یکی ساده، یکی با ایموجی و یکی با استیکر مرتبط». [راهنمای کاور و تنظیمات](COVER.md)
+
+[دانلود نسخهٔ ویندوز](https://github.com/omidmohammadi97/AI-Reel-Kit/archive/refs/heads/main.zip) · [راهنمای شروع](START-HERE.html) · [دموی شش‌ثانیه‌ای](.editor/visuals/showcase.mp4)
 
 **برای شروع، فایل START-HERE.html را باز کنید.** این کیت برای Codex روی ویندوز ۶۴ بیتی Intel یا AMD طراحی شده است. برنامهٔ مستقل یا سرویس ابری نیست. برای استفاده به دسترسی فعال به Codex نیاز دارید. بهتر است ابتدا یک ویدیوی عمودی کوتاه را امتحان کنید.
 

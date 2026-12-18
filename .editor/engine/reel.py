@@ -1,4 +1,4 @@
-"""AI Reel Kit 1.2 beta. Run from the extracted kit with reel.cmd."""
+"""AI Reel Kit 1.3 beta. Run from the extracted kit with reel.cmd."""
 import argparse, datetime, hashlib, importlib.util, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 from statistics import median
