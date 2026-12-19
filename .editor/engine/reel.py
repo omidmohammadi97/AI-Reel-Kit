@@ -1,4 +1,4 @@
-"""AI Reel Kit 1.3 beta. Run from the extracted kit with reel.cmd."""
+"""AI Reel Kit 1.3.1 beta. Run from the extracted kit with reel.cmd."""
 import argparse, datetime, hashlib, importlib.util, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 from statistics import median
@@ -44,13 +44,22 @@ def fingerprint(p):
     return [p.name,p.stat().st_size,p.stat().st_mtime_ns]
 def config(d):
     defaults=read(CFG/'defaults.json')
-    prefs=read(CFG/'preferences.json')
+    prefs=read(CFG/'preferences.json',{})
     local=read(d/'project.json',{})
     masks=read(CFG/'presets.json')
     preset=local.get('preset',prefs.get('preset',defaults['preset']))
     overrides=read(CFG/'custom.json',{}) if preset=='custom' else {}
+    gentle=not files('Reference')
+    if gentle:
+        defaults['zoom']=[1,1.03]
     c={**defaults,**masks[preset],**overrides,**prefs,**local}
     c['visuals']={**defaults['visuals'],**masks[preset].get('visuals',{}),**overrides.get('visuals',{}),**prefs.get('visuals',{}),**local.get('visuals',{})}
+    c['source_color']=gentle
+    opt=c['visuals']
+    if gentle and preset=='smart' and opt['mode']=='auto' and not opt.get('events'):
+        opt.update(mode='animation',max_events=1,subtle=True)
+    else:
+        opt.pop('subtle',None)
     c['dictionary']={**defaults['dictionary'],**prefs.get('dictionary',{}),**local.get('dictionary',{})}
     check(c['mode'] in ['highlight','plain','off'] and 1<=c['words']<=12 and 0.1<=c['position']<=0.82,'Check caption settings')
     check(.8<=c['speed']<=1.3 and c['zoom'] and all(1<=x<=1.6 for x in c['zoom']),'Check speed or zoom')
@@ -190,12 +199,32 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     (folder/'captions.ass').write_text(''.join(ass),encoding='utf-8-sig')
     (folder/'subtitles.srt').write_text('\n'.join(srt),encoding='utf-8-sig')
 
+def source_filters(f):
+    # Standardize clips before concatenation. Never retag HDR samples as SDR.
+    line=next((x for x in ff('-i',f,inspect=True).splitlines() if 'Video:' in x),'')
+    hdr='smpte2084' in line or 'arib-std-b67' in line
+    if hdr:
+        transfer='smpte2084' if 'smpte2084' in line else 'arib-std-b67'
+        return (f'zscale=pin=2020:min=2020_ncl:tin={transfer}:t=linear:npl=100,format=gbrpf32,'
+                'zscale=p=709,tonemap=tonemap=mobius:desat=2,'
+                'zscale=t=709:m=709:r=limited,format=yuv420p,','')
+    # Preserve tagged SDR matrices. HD phone recordings without tags usually use 709.
+    dims=re.search(r'\b(\d{2,5})x(\d{2,5})\b',line)
+    hd=dims and max(map(int,dims.groups()))>=1280
+    known=any(x in line for x in ('bt709','bt470bg','smpte170m','bt2020','smpte240m','fcc','gbr'))
+    matrix=':in_color_matrix=bt709' if hd and not known and 'yuv' in line else ''
+    if 'bt2020' in line:
+        return 'zscale=pin=2020:min=2020_ncl:tin=709:p=709:m=709:t=709:r=limited,format=yuv420p,',''
+    return '',matrix+':out_color_matrix=bt709:out_range=tv'
+
 def compose(d,c,cache,stage):
     plan=read(d/'plan.json')
     events=visuals.resolve(plan,c)
     width=c['final_width' if stage=='final' else 'preview_width']
     check(width in (360,540,720,1080),'Choose 360, 540, 720 or 1080')
-    h=width*16//9; pos=0;words=[];parts=[];meta={}
+    h=width*16//9; pos=0;words=[];parts=[];meta={};profiles={}
+    natural=c['source_color']
+    tags=['-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv'] if natural else []
     for i,cut in enumerate(plan['clips']):
         name=cut['file'];f=media('Raw',name)
         check(fingerprint(f)==plan['sources'][name],'Source changed. Start another project.')
@@ -210,15 +239,17 @@ def compose(d,c,cache,stage):
             if a<=(w['start']+w['end'])/2<b and w['text'].strip():
                 words.append(dict(clip=i,start=pos+max(0,(w['start']-a)/v),end=pos+min(sec,(w['end']-a)/v),text=w['text']))
         pos+=sec
-        target=cache/(key([fingerprint(f),a,b,z,width,v,'1.0'])+'.mkv')
+        if name not in profiles:profiles[name]=source_filters(f) if natural else ('','')
+        pre,scale_opt=profiles[name]
+        target=cache/(key([fingerprint(f),a,b,z,width,v,'natural131' if natural else '1.0'])+'.mkv')
         if not target.exists():
             temp=target.with_suffix('.partial.mkv')
             check(not temp.exists(),'Interrupted clip. Rename the partial file in cache and retry.')
             ins=['-ss',a,'-t',b-a,'-i',f]
             if not sound:ins+=['-f','lavfi','-t',b-a,'-i','anullsrc=r=48000:cl=stereo']
-            vf=f"setpts=(PTS-STARTPTS)/{v},fps=30,scale={round(width*z/2)*2}:{round(h*z/2)*2}:force_original_aspect_ratio=increase:force_divisible_by=2,crop={width}:{h},setsar=1,tpad=stop_mode=clone:stop_duration=0.1"
+            vf=f"setpts=(PTS-STARTPTS)/{v},fps=30,{pre}scale={round(width*z/2)*2}:{round(h*z/2)*2}:force_original_aspect_ratio=increase:force_divisible_by=2{scale_opt},crop={width}:{h},setsar=1,tpad=stop_mode=clone:stop_duration=0.1"
             af=f"aresample=48000,atempo={v},apad,atrim=duration={sec},afade=t=in:d=0.006,afade=t=out:st={sec-.009}:d=0.009"
-            ff(*ins,'-map','0:v:0','-map','0:a:0' if sound else '1:a:0','-vf',vf,'-af',af,'-ac',2,'-t',sec,'-c:v','libx264','-preset','veryfast','-crf',15,'-pix_fmt','yuv420p','-c:a','pcm_s16le',temp)
+            ff(*ins,'-map','0:v:0','-map','0:a:0' if sound else '1:a:0','-vf',vf,'-af',af,'-ac',2,'-t',sec,'-c:v','libx264','-preset','veryfast','-crf',15,'-pix_fmt','yuv420p',*tags,'-c:a','pcm_s16le',temp)
             temp.rename(target)
         parts.append(target.name)
     check(parts,'No clips')
@@ -241,7 +272,7 @@ def compose(d,c,cache,stage):
         if events:
             routing=visuals.filters(events,width,h,cache,c['mode']!='off')
             video_args=['-c:v','libx264','-preset','veryfast','-crf',16 if stage=='final' else 19,'-pix_fmt','yuv420p']
-        ff('-f','concat','-safe',1,'-i',listing,*routing,'-map','0:a:0',*video_args,'-af','highpass=f=65,acompressor=threshold=0.12:ratio=2:attack=10:release=120:makeup=1.35','-c:a','aac','-b:a','192k',tmp,cwd=folder)
+        ff('-f','concat','-safe',1,'-i',listing,*routing,'-map','0:a:0',*video_args,*tags,'-af','highpass=f=65,acompressor=threshold=0.12:ratio=2:attack=10:release=120:makeup=1.35','-c:a','aac','-b:a','192k',tmp,cwd=folder)
         tmp.rename(visual)
     path=folder/(stage+'.mp4')
     music=c['music']

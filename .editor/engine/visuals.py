@@ -87,6 +87,9 @@ def resolve(plan,c):
     explicit=opt.get('events',[])
     need(isinstance(explicit,list),'events must be an array')
     candidates=explicit or suggest(words,opt)
+    if opt.get('subtle') and not explicit:
+        candidates=[dict(e,type='animation',size=.16,duration=1.4) for e in candidates
+                    if e['builtin'] or Path(e['file']).suffix.lower() in {'.png','.webp','.svg'}]
     limit=opt.get('max_events',3)
     need(isinstance(limit,int) and 1<=limit<=16,'max_events must be 1..16')
     need(not explicit or len(explicit)<=limit,'Raise max_events or reduce the number of cues')

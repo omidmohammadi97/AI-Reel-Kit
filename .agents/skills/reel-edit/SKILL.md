@@ -13,6 +13,9 @@ Work in the kit root. All commands are for the agent to execute, not for a begin
 3. For a fresh project run .\reel.cmd new reel-01 with an unused ID. Use .editor/projects/reel-01/project.json to select exact filenames in narrative order. If the project was created before importing files, refresh the files array. Ask if independent videos vs alternate takes is ambiguous. Use separate projects for distinct reels. Show .\reel.cmd settings reel-01. Presets and overrides are described in README. If a preset is explicitly chosen, clear only conflicting overrides with the user's intent in mind.
 4. Resume from files on disk. Existing plan.json is never automatically replaced. When reanalysis is needed, preserve the old plan and create a fresh ID. Audio-only settings can reuse cached imagery. If interrupted, preserve earlier output and rename any partial cache file to an unused backup name before retrying.
 
+## No reference
+Use reel.cmd settings before proposing edits. With source_color true, let the renderer handle signal conversion. Avoid creative filters and per-cut zoom overrides. Compare skin and brightness in the raw and preview using the same player. Check HDR separately. Never promise an exact HDR match on an SDR screen.
+
 ## Reference
 Run .\reel.cmd reference reel-01 when requested. Review the contact sheets and reference.json. Examine frames on both sides of scene candidates with FFmpeg using the executable located by imageio_ffmpeg.get_ffmpeg_exe() in the local environment. Inspect rapid transitions, on-screen text, safe area, pacing, opening, color, zoom, silences and rhythm. Exclude recording UI. Avoid reproducing music or copying assets. Separate estimates from observations. Write a project STYLE.md with findings and propose settings. Wait for confirmation, then set project overrides and preset custom. Only if the user requests reuse, store generic style settings in .editor/config/custom.json without filenames or identifying content.
 
